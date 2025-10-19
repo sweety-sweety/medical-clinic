@@ -1,6 +1,10 @@
+# .gitignore
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .env
-data/clinic_data.json
+*.log
+data/patients.json
+data/appointments.json
+.DS_Store
