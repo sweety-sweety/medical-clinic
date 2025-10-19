@@ -8,7 +8,7 @@ from clinic.chain_of_responsibility import DoctorHandler, DepartmentHeadHandler,
 from clinic.template_method import OnlineAppointmentProcess, OfflineAppointmentProcess
 from clinic.serialization import save_to_file, load_from_file
 from clinic.interfaces import Schedulable, Reportable
-from clinic.logger import logger
+from clinic.utils import logger
 
 
 class ClinicScheduler(Schedulable, Reportable, LoggingMixin, NotificationMixin):
