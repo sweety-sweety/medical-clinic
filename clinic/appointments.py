@@ -1,30 +1,43 @@
+"""Классы Service и Appointment (агрегация и композиция)."""
+
 from typing import List, Optional
 from clinic.patients import Patient
 from clinic.doctors import Doctor
 
+
 class Service:
-    """Дополнительная услуга, которая может быть добавлена к приему"""
+    """Дополнительная услуга, которую можно добавить к приему."""
 
     def __init__(self, name: str, price: float):
         self.name = name
-        self.price = price
+        self.price = float(price)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name} ({self.price} ₽)"
 
 
 class Appointment:
-    """Класс приема пациента у врача"""
+    """
+    Класс приема: содержит пациента, врача, дату, диагноз, рецепт и список услуг.
+    Использует композицию (doctor, patient) и агрегацию (services).
+    """
 
-    def __init__(self, appointment_id: int, patient: Patient, doctor: Doctor, date: str,
-                 diagnosis: Optional[str] = None, prescription: Optional[str] = None):
+    def __init__(
+        self,
+        appointment_id: int,
+        patient: Patient,
+        doctor: Optional[Doctor],
+        date: str,
+        diagnosis: Optional[str] = None,
+        prescription: Optional[str] = None,
+    ):
         self._appointment_id = appointment_id
         self._patient = patient
-        self._doctor = doctor  # композиция: врач - часть приема
+        self._doctor = doctor
         self._date = date
-        self._diagnosis = diagnosis
-        self._prescription = prescription
-        self._services: List[Service] = []  # агрегация: услуги могут добавляться позже
+        self._diagnosis = diagnosis or ""
+        self._prescription = prescription or ""
+        self._services: List[Service] = []
 
     @property
     def appointment_id(self) -> int:
@@ -35,7 +48,7 @@ class Appointment:
         return self._patient
 
     @property
-    def doctor(self) -> Doctor:
+    def doctor(self) -> Optional[Doctor]:
         return self._doctor
 
     @property
@@ -62,21 +75,25 @@ class Appointment:
     def services(self) -> List[Service]:
         return self._services
 
-    # Методы работы с услугами
     def add_service(self, service: Service):
-        """Добавляет услугу к приему"""
+        """Добавляет услугу к приему (агрегация)."""
+        if not isinstance(service, Service):
+            from clinic.exceptions import ServiceError
+            raise ServiceError("Недопустимая служба")
         self._services.append(service)
 
     def remove_service(self, service_name: str):
-        """Удаляет услугу по имени"""
+        """Удаляет услуги по имени (если несколько — все совпадающие)."""
         self._services = [s for s in self._services if s.name != service_name]
 
     def calculate_total(self) -> float:
-        """Считает общую стоимость всех услуг"""
-        return sum(service.price for service in self._services)
+        """Возвращает суммарную стоимость услуг."""
+        return sum(s.price for s in self._services)
 
-    def __str__(self):
-        services_str = ', '.join(str(s) for s in self._services) if self._services else "Нет услуг"
-        return (f"Прием {self.appointment_id}: Пациент: {self.patient.name}, "
-                f"Доктор: {self.doctor.name}, Дата: {self.date}, "
-                f"Диагноз: {self.diagnosis}, Рецепт: {self.prescription}, Услуги: {services_str}")
+    def __str__(self) -> str:
+        services_str = ", ".join(str(s) for s in self._services) if self._services else "Нет услуг"
+        return (
+            f"Прием {self.appointment_id}: Пациент: {self.patient.name}, "
+            f"Доктор: {self.doctor.name if self.doctor else 'Не назначен'}, Дата: {self.date}, "
+            f"Диагноз: {self.diagnosis or '—'}, Рецепт: {self.prescription or '—'}, Услуги: {services_str}"
+        )

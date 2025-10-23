@@ -1,19 +1,14 @@
+"""Декоратор check_permissions для проверки прав доступа."""
+
 from functools import wraps
-
-
-# Пользовательское исключение для отсутствия прав
-class PermissionDeniedError(Exception):
-    """Выбрасывается, если у пользователя нет прав доступа"""
-    pass
+from clinic.exceptions import PermissionDeniedError
 
 
 def check_permissions(required_role: str):
     """
-    Декоратор для проверки прав доступа пользователя перед выполнением действия.
-
-    :param required_role: Роль, необходимая для выполнения функции (например, 'doctor', 'admin')
+    Декоратор для проверки, соответствует ли роль текущего объекта required_role.
+    Ожидает, что объект (self) имеет атрибут `role`.
     """
-
     def decorator(func):
         @wraps(func)
         def wrapper(self, *args, **kwargs):
@@ -21,7 +16,5 @@ def check_permissions(required_role: str):
             if user_role != required_role:
                 raise PermissionDeniedError(f"У пользователя роль '{user_role}', требуется '{required_role}'")
             return func(self, *args, **kwargs)
-
         return wrapper
-
     return decorator

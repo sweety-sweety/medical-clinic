@@ -1,42 +1,28 @@
-import logging
-from datetime import datetime
+"""Миксины: логирование и уведомления."""
 
-# Настройка базового логирования
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    handlers=[
-        logging.FileHandler("clinic.log"),
-        logging.StreamHandler()
-    ]
-)
+from datetime import datetime
+from clinic.utils import logger
 
 
 class LoggingMixin:
-    """
-    Миксин для логирования действий с пациентами и приемами.
-    """
+    """Миксин, предоставляющий метод log_action для логирования."""
 
     def log_action(self, action: str):
         """
-        Логирует действие.
-
-        :param action: Строка с описанием действия
+        Логирует действие в централизованный логер.
+        :param action: текст действия
         """
-        logging.info(action)
+        logger.info(action)
 
 
 class NotificationMixin:
-    """
-    Миксин для отправки уведомлений пациентам.
-    """
+    """Миксин, предоставляющий метод send_notification для уведомлений."""
 
     def send_notification(self, message: str):
         """
-        Отправляет уведомление (например, вывод в консоль).
-
-        :param message: Текст уведомления
+        Отправляет уведомление — в этой демо-версии выводит в консоль и логирует.
+        :param message: текст уведомления
         """
-        # В реальной системе здесь могла бы быть интеграция с SMS/email
-        print(f"[Уведомление] {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - {message}")
-        logging.info(f"Notification sent: {message}")
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[Уведомление] {ts} — {message}")
+        logger.info(f"Notification: {message}")

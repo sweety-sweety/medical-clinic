@@ -34,5 +34,22 @@
 
 ---
 
-## 📂 Структура проекта
+## Запуск
+
+1. (Опционально) Создайте виртуальное окружение:
+```
+python -m venv venv
+source venv/bin/activate  # macOS/Linux
+venv\Scripts\activate     # Windows
+```
+
+2. Установите зависимости:
+```
+pip install -r requirements.txt
+```
+
+3. Запустите программу:
+```
+python main.py
+```
 

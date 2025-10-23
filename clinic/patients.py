@@ -1,23 +1,40 @@
+"""Классы пациентов: базовый абстрактный класс и конкретные подклассы."""
+
+from __future__ import annotations
 from abc import ABC, abstractmethod
-from typing import List
+from typing import List, Optional
+from clinic.metaclasses import PatientMeta
 
 
-class Patient(ABC):
-    """Абстрактный класс пациента"""
+class Patient(ABC, metaclass=PatientMeta):
+    """
+    Абстрактный класс пациента.
+    Содержит приватные атрибуты и геттеры/сеттеры.
+    """
 
-    def __init__(self, patient_id: int, name: str, age: int, gender: str, medical_history: List[str] = None):
-        self._patient_id = patient_id
-        self._name = name
-        self._age = age
-        self._gender = gender
-        self._medical_history = medical_history or []
+    def __init__(
+        self,
+        patient_id: int,
+        name: str,
+        age: int,
+        gender: str,
+        medical_history: Optional[List[str]] = None,
+    ):
+        if age < 0:
+            from clinic.exceptions import InvalidPatientError
+            raise InvalidPatientError("Возраст не может быть отрицательным")
+        self._patient_id: int = patient_id
+        self._name: str = name
+        self._age: int = age
+        self._gender: str = gender
+        self._medical_history: List[str] = medical_history or []
 
     @abstractmethod
     def get_medical_history(self) -> str:
-        """Возвращает историю болезней пациента"""
-        pass
+        """Возвращает форматированную медицинскую историю."""
+        ...
 
-    # Геттеры и сеттеры
+    # Геттеры/сеттеры
     @property
     def patient_id(self) -> int:
         return self._patient_id
@@ -36,6 +53,9 @@ class Patient(ABC):
 
     @age.setter
     def age(self, value: int):
+        if value < 0:
+            from clinic.exceptions import InvalidPatientError
+            raise InvalidPatientError("Возраст не может быть отрицательным")
         self._age = value
 
     @property
@@ -52,32 +72,40 @@ class Patient(ABC):
 
     @medical_history.setter
     def medical_history(self, value: List[str]):
-        self._medical_history = value
+        self._medical_history = value or []
 
-    # Методы сравнения
-    def __lt__(self, other):
+    # Методы сравнения: по возрасту и (при желании) по длине истории
+    def __lt__(self, other: "Patient") -> bool:
         if isinstance(other, Patient):
             return self.age < other.age
         return NotImplemented
 
-    def __gt__(self, other):
+    def __gt__(self, other: "Patient") -> bool:
         if isinstance(other, Patient):
             return self.age > other.age
         return NotImplemented
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if isinstance(other, Patient):
             return self.patient_id == other.patient_id
         return NotImplemented
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Пациент: {self.name}, Возраст: {self.age}"
 
 
 class AdultPatient(Patient):
-    """Взрослый пациент"""
+    """Взрослый пациент с указанием рода занятий."""
 
-    def __init__(self, patient_id: int, name: str, age: int, gender: str, occupation: str, medical_history: List[str] = None):
+    def __init__(
+        self,
+        patient_id: int,
+        name: str,
+        age: int,
+        gender: str,
+        occupation: str,
+        medical_history: Optional[List[str]] = None,
+    ):
         super().__init__(patient_id, name, age, gender, medical_history)
         self._occupation = occupation
 
@@ -92,14 +120,22 @@ class AdultPatient(Patient):
     def get_medical_history(self) -> str:
         return f"Взрослый пациент: {self.name}, Род занятий: {self.occupation}, История: {self.medical_history}"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Взрослый пациент: {self.name}, Возраст: {self.age}, Род занятий: {self.occupation}"
 
 
 class ChildPatient(Patient):
-    """Ребенок"""
+    """Ребенок с опекуном."""
 
-    def __init__(self, patient_id: int, name: str, age: int, gender: str, guardian: str, medical_history: List[str] = None):
+    def __init__(
+        self,
+        patient_id: int,
+        name: str,
+        age: int,
+        gender: str,
+        guardian: str,
+        medical_history: Optional[List[str]] = None,
+    ):
         super().__init__(patient_id, name, age, gender, medical_history)
         self._guardian = guardian
 
@@ -114,16 +150,24 @@ class ChildPatient(Patient):
     def get_medical_history(self) -> str:
         return f"Ребенок: {self.name}, Опекун: {self.guardian}, История: {self.medical_history}"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Ребенок: {self.name}, Возраст: {self.age}, Опекун: {self.guardian}"
 
 
 class SeniorPatient(Patient):
-    """Пожилой пациент"""
+    """Пожилой пациент с перечнем хронических заболеваний."""
 
-    def __init__(self, patient_id: int, name: str, age: int, gender: str, chronic_conditions: List[str], medical_history: List[str] = None):
+    def __init__(
+        self,
+        patient_id: int,
+        name: str,
+        age: int,
+        gender: str,
+        chronic_conditions: Optional[List[str]] = None,
+        medical_history: Optional[List[str]] = None,
+    ):
         super().__init__(patient_id, name, age, gender, medical_history)
-        self._chronic_conditions = chronic_conditions
+        self._chronic_conditions: List[str] = chronic_conditions or []
 
     @property
     def chronic_conditions(self) -> List[str]:
@@ -131,10 +175,10 @@ class SeniorPatient(Patient):
 
     @chronic_conditions.setter
     def chronic_conditions(self, value: List[str]):
-        self._chronic_conditions = value
+        self._chronic_conditions = value or []
 
     def get_medical_history(self) -> str:
         return f"Пожилой пациент: {self.name}, Хронические заболевания: {self.chronic_conditions}, История: {self.medical_history}"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Пожилой пациент: {self.name}, Возраст: {self.age}, Хронические заболевания: {self.chronic_conditions}"
