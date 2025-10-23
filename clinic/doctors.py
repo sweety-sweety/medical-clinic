@@ -1,13 +1,7 @@
 """Класс Doctor — информация о враче (используется в композиции)."""
-
 from typing import Optional
 
-
 class Doctor:
-    """
-    Представляет врача.
-    """
-
     def __init__(self, doctor_id: int, name: str, specialty: str, contact: Optional[str] = None):
         self._doctor_id = doctor_id
         self._name = name

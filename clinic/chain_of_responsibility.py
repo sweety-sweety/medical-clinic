@@ -1,5 +1,4 @@
 """Цепочка обязанностей для обработки запросов на изменение диагноза."""
-
 from abc import ABC, abstractmethod
 from typing import Optional
 

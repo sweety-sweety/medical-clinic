@@ -1,0 +1,85 @@
+{
+    "patients": [
+        {
+            "type": "AdultPatient",
+            "patient_id": 1,
+            "name": "Иван Иванов",
+            "age": 35,
+            "gender": "М",
+            "medical_history": [
+                "ОРВИ 2022"
+            ],
+            "occupation": "Инженер"
+        },
+        {
+            "type": "ChildPatient",
+            "patient_id": 2,
+            "name": "Маша Петрова",
+            "age": 10,
+            "gender": "Ж",
+            "medical_history": [
+                "Аллергия"
+            ],
+            "guardian": "Ольга Петрова"
+        },
+        {
+            "type": "SeniorPatient",
+            "patient_id": 3,
+            "name": "Сергей Сидоров",
+            "age": 70,
+            "gender": "М",
+            "medical_history": [
+                "Грипп 2020"
+            ],
+            "chronic_conditions": [
+                "Диабет"
+            ]
+        }
+    ],
+    "appointments": [
+        {
+            "appointment_id": 1,
+            "patient_id": 1,
+            "doctor": {
+                "doctor_id": 1,
+                "name": "Иван Смирнов",
+                "specialty": "Терапевт"
+            },
+            "date": "2025-10-20",
+            "diagnosis": "Новый диагноз от врача",
+            "prescription": "",
+            "services": [
+                {
+                    "name": "Консультация терапевта",
+                    "price": 1500.0
+                },
+                {
+                    "name": "Анализ крови",
+                    "price": 500.0
+                }
+            ]
+        },
+        {
+            "appointment_id": 2,
+            "patient_id": 2,
+            "doctor": {
+                "doctor_id": 2,
+                "name": "Ольга Кузнецова",
+                "specialty": "Педиатр"
+            },
+            "date": "2025-10-21",
+            "diagnosis": "",
+            "prescription": "",
+            "services": [
+                {
+                    "name": "Консультация педиатра",
+                    "price": 1200.0
+                }
+            ]
+        }
+    ],
+    "ids": {
+        "next_patient_id": 4,
+        "next_appointment_id": 3
+    }
+}

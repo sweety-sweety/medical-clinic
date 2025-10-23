@@ -1,5 +1,4 @@
 """Классы пациентов: базовый абстрактный класс и конкретные подклассы."""
-
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import List, Optional
@@ -7,11 +6,7 @@ from clinic.metaclasses import PatientMeta
 
 
 class Patient(ABC, metaclass=PatientMeta):
-    """
-    Абстрактный класс пациента.
-    Содержит приватные атрибуты и геттеры/сеттеры.
-    """
-
+    """Абстрактный класс пациента."""
     def __init__(
         self,
         patient_id: int,
@@ -96,7 +91,6 @@ class Patient(ABC, metaclass=PatientMeta):
 
 class AdultPatient(Patient):
     """Взрослый пациент с указанием рода занятий."""
-
     def __init__(
         self,
         patient_id: int,
@@ -126,7 +120,6 @@ class AdultPatient(Patient):
 
 class ChildPatient(Patient):
     """Ребенок с опекуном."""
-
     def __init__(
         self,
         patient_id: int,
@@ -156,7 +149,6 @@ class ChildPatient(Patient):
 
 class SeniorPatient(Patient):
     """Пожилой пациент с перечнем хронических заболеваний."""
-
     def __init__(
         self,
         patient_id: int,

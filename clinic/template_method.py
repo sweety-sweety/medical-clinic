@@ -1,9 +1,17 @@
 """Шаблонный метод для процесса записи на прием (онлайн/оффлайн)."""
-
 from abc import ABC, abstractmethod
 from clinic.patients import Patient
 from clinic.doctors import Doctor
 from clinic.appointments import Appointment
+from datetime import datetime
+
+def _validate_date_str(date_str: str) -> bool:
+    """Проверяет формат даты YYYY-MM-DD и возврат True/False."""
+    try:
+        datetime.strptime(date_str, "%Y-%m-%d")
+        return True
+    except Exception:
+        return False
 
 
 class AppointmentProcess(ABC):
@@ -13,8 +21,9 @@ class AppointmentProcess(ABC):
     2) бронирование приема
     3) подтверждение
     """
-
     def schedule_appointment(self, patient: Patient, doctor: Doctor, date: str) -> Appointment:
+        if not _validate_date_str(date):
+            raise ValueError(f"Неверный формат даты: {date}. Ожидается YYYY-MM-DD")
         if not self.check_doctor_availability(doctor, date):
             raise ValueError(f"Врач {doctor.name} недоступен на {date}")
         appointment = self.book_appointment(patient, doctor, date)
@@ -33,17 +42,14 @@ class AppointmentProcess(ABC):
     def confirm_appointment(self, appointment: Appointment):
         ...
 
-
 class OnlineAppointmentProcess(AppointmentProcess):
     """Онлайн-запись — имитация проверки и брони."""
-
     def check_doctor_availability(self, doctor: Doctor, date: str) -> bool:
         print(f"[Online] Проверка доступности врача {doctor.name} на {date}")
         return True
 
     def book_appointment(self, patient: Patient, doctor: Doctor, date: str) -> Appointment:
         print(f"[Online] Бронирование: {patient.name} → {doctor.name} на {date}")
-        # appointment_id - 1 по умолчанию, caller обычно перепишет на корректный id
         return Appointment(appointment_id=1, patient=patient, doctor=doctor, date=date)
 
     def confirm_appointment(self, appointment: Appointment):
@@ -52,7 +58,6 @@ class OnlineAppointmentProcess(AppointmentProcess):
 
 class OfflineAppointmentProcess(AppointmentProcess):
     """Оффлайн-запись (лично)."""
-
     def check_doctor_availability(self, doctor: Doctor, date: str) -> bool:
         print(f"[Offline] Проверка доступности врача {doctor.name} на {date}")
         return True

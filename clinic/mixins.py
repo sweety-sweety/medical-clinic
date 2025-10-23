@@ -1,12 +1,9 @@
 """Миксины: логирование и уведомления."""
-
 from datetime import datetime
 from clinic.utils import logger
 
-
 class LoggingMixin:
     """Миксин, предоставляющий метод log_action для логирования."""
-
     def log_action(self, action: str):
         """
         Логирует действие в централизованный логер.
@@ -17,7 +14,6 @@ class LoggingMixin:
 
 class NotificationMixin:
     """Миксин, предоставляющий метод send_notification для уведомлений."""
-
     def send_notification(self, message: str):
         """
         Отправляет уведомление — в этой демо-версии выводит в консоль и логирует.

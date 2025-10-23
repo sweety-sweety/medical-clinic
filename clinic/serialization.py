@@ -1,14 +1,12 @@
-"""Сериализация/десериализация пациентов и приёмов в JSON."""
-
+"""Сериализация/десериализация пациентов и приёмов в единый JSON."""
 import json
-from typing import List
+from typing import List, Dict, Any
 from clinic.patients import Patient, AdultPatient, ChildPatient, SeniorPatient
 from clinic.appointments import Appointment, Service
 from clinic.doctors import Doctor
-
+from clinic.utils import IDManager
 
 def patient_to_dict(patient: Patient) -> dict:
-    """Преобразует Patient -> dict."""
     data = {
         "type": type(patient).__name__,
         "patient_id": patient.patient_id,
@@ -27,7 +25,6 @@ def patient_to_dict(patient: Patient) -> dict:
 
 
 def patient_from_dict(data: dict) -> Patient:
-    """Создаёт Patient из dict."""
     t = data.get("type", "").lower()
     if t == "adultpatient":
         return AdultPatient(data["patient_id"], data["name"], data["age"], data["gender"], data.get("occupation", ""), data.get("medical_history"))
@@ -49,7 +46,7 @@ def service_from_dict(data: dict) -> Service:
 def appointment_to_dict(appointment: Appointment) -> dict:
     return {
         "appointment_id": appointment.appointment_id,
-        "patient": patient_to_dict(appointment.patient),
+        "patient_id": appointment.patient.patient_id,
         "doctor": {"doctor_id": appointment.doctor.doctor_id, "name": appointment.doctor.name, "specialty": appointment.doctor.specialty} if appointment.doctor else None,
         "date": appointment.date,
         "diagnosis": appointment.diagnosis,
@@ -58,8 +55,10 @@ def appointment_to_dict(appointment: Appointment) -> dict:
     }
 
 
-def appointment_from_dict(data: dict) -> Appointment:
-    patient = patient_from_dict(data["patient"])
+def appointment_from_dict(data: dict, patients_by_id: Dict[int, Patient]) -> Appointment:
+    patient = patients_by_id.get(data["patient_id"])
+    if patient is None:
+        raise ValueError(f"Пациент с ID {data['patient_id']} не найден при десериализации приёма")
     doc = data.get("doctor")
     doctor = Doctor(doc["doctor_id"], doc["name"], doc["specialty"]) if doc else None
     appointment = Appointment(
@@ -75,28 +74,29 @@ def appointment_from_dict(data: dict) -> Appointment:
     return appointment
 
 
-def save_to_file(obj_list: List, filename: str, obj_type: str):
-    """
-    Сохраняет список пациентов или приёмов в JSON файл.
-    obj_type: 'patients' или 'appointments'
-    """
-    data = []
-    if obj_type == "patients":
-        data = [patient_to_dict(p) for p in obj_list]
-    elif obj_type == "appointments":
-        data = [appointment_to_dict(a) for a in obj_list]
-    else:
-        raise ValueError("obj_type должен быть 'patients' или 'appointments'")
+def save_all(filename: str, patients: List[Patient], appointments: List[Appointment], id_manager: IDManager):
+    """Сохраняет patients и appointments и состояние id_manager в единый JSON."""
+    payload = {
+        "patients": [patient_to_dict(p) for p in patients],
+        "appointments": [appointment_to_dict(a) for a in appointments],
+        "ids": id_manager.to_dict()
+    }
     with open(filename, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=4)
+        json.dump(payload, f, ensure_ascii=False, indent=4)
 
 
-def load_from_file(filename: str, obj_type: str) -> List:
-    """Загружает список объектов из JSON файла."""
+def load_all(filename: str) -> (List[Patient], List[Appointment], IDManager):
+    """Загружает данные из единого JSON-файла. Возвращает (patients, appointments, id_manager)."""
     with open(filename, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    if obj_type == "patients":
-        return [patient_from_dict(d) for d in data]
-    if obj_type == "appointments":
-        return [appointment_from_dict(d) for d in data]
-    raise ValueError("obj_type должен быть 'patients' или 'appointments'")
+        payload = json.load(f)
+
+    patients_raw = payload.get("patients", [])
+    patients = [patient_from_dict(p) for p in patients_raw]
+    patients_by_id = {p.patient_id: p for p in patients}
+
+    appointments_raw = payload.get("appointments", [])
+    appointments = [appointment_from_dict(a, patients_by_id) for a in appointments_raw]
+
+    ids = payload.get("ids", {})
+    id_manager = IDManager.from_dict(ids)
+    return patients, appointments, id_manager

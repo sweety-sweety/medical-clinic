@@ -1,16 +1,13 @@
 """PatientFactory — фабрика для создания пациентов по типу."""
-
 from typing import Optional, List
 from clinic.metaclasses import PatientMeta
-from clinic.patients import Patient  # импорт типа для аннотаций
-
+from clinic.patients import Patient
 
 class PatientFactory:
     """
     Создает пациентов по строковому типу:
     'adult', 'child', 'senior' — возвращает соответствующие классы, зарегистрированные метаклассом.
     """
-
     @staticmethod
     def create_patient(
         patient_type: str,

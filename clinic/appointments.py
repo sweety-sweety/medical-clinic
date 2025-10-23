@@ -1,16 +1,20 @@
 """Классы Service и Appointment (агрегация и композиция)."""
-
 from typing import List, Optional
 from clinic.patients import Patient
 from clinic.doctors import Doctor
+from clinic.exceptions import ServiceError
 
 
 class Service:
     """Дополнительная услуга, которую можно добавить к приему."""
-
     def __init__(self, name: str, price: float):
+        if price is None:
+            raise ServiceError("Цена услуги не установлена")
+        price = float(price)
+        if price <= 0:
+            raise ServiceError("Цена услуги должна быть положительной")
         self.name = name
-        self.price = float(price)
+        self.price = price
 
     def __str__(self) -> str:
         return f"{self.name} ({self.price} ₽)"
@@ -21,7 +25,6 @@ class Appointment:
     Класс приема: содержит пациента, врача, дату, диагноз, рецепт и список услуг.
     Использует композицию (doctor, patient) и агрегацию (services).
     """
-
     def __init__(
         self,
         appointment_id: int,
@@ -78,7 +81,6 @@ class Appointment:
     def add_service(self, service: Service):
         """Добавляет услугу к приему (агрегация)."""
         if not isinstance(service, Service):
-            from clinic.exceptions import ServiceError
             raise ServiceError("Недопустимая служба")
         self._services.append(service)
 

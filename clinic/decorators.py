@@ -1,8 +1,6 @@
 """Декоратор check_permissions для проверки прав доступа."""
-
 from functools import wraps
 from clinic.exceptions import PermissionDeniedError
-
 
 def check_permissions(required_role: str):
     """
